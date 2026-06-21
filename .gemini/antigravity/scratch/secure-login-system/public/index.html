@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AURA - A highly secure user portal featuring robust encryption, password hashing, SQL injection protection, session management, and two-factor authentication.">
+  <title>AURA | Secure Authentication Portal</title>
+  
+  <!-- Google Fonts - Outfit & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Animated Background Mesh -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-grid"></div>
+
+  <!-- Main Portal Wrapper -->
+  <main class="portal-container" id="portal-container">
+    
+    <!-- Top Brand Logo -->
+    <header class="portal-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="brand-name">AURA</h1>
+    </header>
+
+    <!-- SECTION: Authentication (Login / Register) -->
+    <section class="portal-card active" id="auth-section">
+      <!-- Toggle Tabs -->
+      <nav class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button type="button" class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</button>
+      </nav>
+
+      <!-- Login Form View -->
+      <div class="auth-view active" id="view-login">
+        <h2 class="view-title">Welcome Back</h2>
+        <p class="view-subtitle">Access your secure dashboard credentials</p>
+
+        <form id="form-login" onsubmit="handleLogin(event)">
+          <div class="input-group">
+            <label for="login-username">Username or Email</label>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="e.g. alex_secure">
+          </div>
+          
+          <div class="input-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••">
+              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('login-password')">
+                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btn-login-submit">
+            <span>Verify & Authenticate</span>
+            <div class="btn-glow"></div>
+          </button>
+        </form>
+      </div>
+
+      <!-- Register Form View -->
+      <div class="auth-view" id="view-register">
+        <h2 class="view-title">Create Secure Account</h2>
+        <p class="view-subtitle">Establish encryption-backed credentials</p>
+
+        <form id="form-register" onsubmit="handleRegister(event)">
+          <div class="input-group">
+            <label for="register-username">Username</label>
+            <input type="text" id="register-username" required autocomplete="username" placeholder="3-20 characters, alphanumeric">
+          </div>
+
+          <div class="input-group">
+            <label for="register-email">Email Address</label>
+            <input type="email" id="register-email" required autocomplete="email" placeholder="you@domain.com">
+          </div>
+          
+          <div class="input-group">
+            <label for="register-password">Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="register-password" required autocomplete="new-password" placeholder="Min 8 chars, mixed case, numbers" oninput="checkPasswordStrength(this.value)">
+              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('register-password')">
+                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Live Password Strength Meter -->
+            <div class="strength-meter">
+              <div class="strength-bar" id="strength-bar"></div>
+              <span class="strength-text" id="strength-text">Password Strength</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btn-register-submit">
+            <span>Register Credentials</span>
+            <div class="btn-glow"></div>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECTION: Two-Factor Authentication Challenge -->
+    <section class="portal-card" id="2fa-challenge-section">
+      <div class="auth-view active">
+        <div class="shield-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <h2 class="view-title">Verification Required</h2>
+        <p class="view-subtitle">Enter the 6-digit code from your authenticator app.</p>
+
+        <form id="form-2fa-challenge" onsubmit="handle2faChallenge(event)">
+          <div class="input-group">
+            <label for="challenge-code" class="center-label">One-Time Code</label>
+            <input type="text" id="challenge-code" maxlength="6" inputmode="numeric" pattern="[0-9]*" required placeholder="000 000" autocomplete="one-time-code" class="center-input">
+          </div>
+
+          <div class="btn-actions-row">
+            <button type="button" class="btn btn-secondary" onclick="cancel2faChallenge()">
+              <span>Back to Login</span>
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <span>Verify & Sign In</span>
+              <div class="btn-glow"></div>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECTION: Secure Dashboard -->
+    <section class="portal-card dashboard-card" id="dashboard-section">
+      <!-- Dashboard Top Header -->
+      <header class="dashboard-header">
+        <div class="user-profile">
+          <div class="profile-avatar" id="dashboard-avatar">U</div>
+          <div>
+            <h3 class="user-greeting">Welcome, <span id="user-display-name">User</span></h3>
+            <span class="badge badge-secure">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              Session Authenticated
+            </span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="handleLogout()">
+          <span>Sign Out</span>
+        </button>
+      </header>
+
+      <!-- Dashboard Body Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- Panel 1: Session Information -->
+        <article class="panel">
+          <h4 class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel-icon">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Session Integrity
+          </h4>
+          <ul class="session-list">
+            <li>
+              <span class="list-label">Logged Username:</span>
+              <strong id="session-username" class="glow-text">-</strong>
+            </li>
+            <li>
+              <span class="list-label">Associated Email:</span>
+              <span id="session-email">-</span>
+            </li>
+            <li>
+              <span class="list-label">Access State:</span>
+              <span class="badge badge-success">SQL-i Protected</span>
+            </li>
+            <li>
+              <span class="list-label">Token Expiry:</span>
+              <span id="session-expiry" class="expiry-timer">Calculating...</span>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Panel 2: Security & 2FA Configuration -->
+        <article class="panel">
+          <h4 class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel-icon">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Advanced Authentication (2FA)
+          </h4>
+          
+          <div class="tfa-status-block">
+            <div id="tfa-status-enabled" class="tfa-status hidden">
+              <div class="status-indicator enabled">
+                <span class="dot"></span>
+                <span>Two-Factor Authentication is ACTIVE</span>
+              </div>
+              <p class="status-desc">Your account is fully hardened against unauthorized credential replay attacks.</p>
+              
+              <!-- Form to disable 2FA -->
+              <form id="form-disable-2fa" class="inline-form" onsubmit="handleDisable2fa(event)">
+                <div class="input-group">
+                  <label for="disable-code">Enter 2FA Code to Deactivate</label>
+                  <div class="input-action-row">
+                    <input type="text" id="disable-code" maxlength="6" inputmode="numeric" required placeholder="000 000" autocomplete="off">
+                    <button type="submit" class="btn btn-danger">Deactivate 2FA</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div id="tfa-status-disabled" class="tfa-status">
+              <div class="status-indicator disabled">
+                <span class="dot"></span>
+                <span>Two-Factor Authentication is INACTIVE</span>
+              </div>
+              <p class="status-desc font-sm">Protect your portal. Enable multi-factor credentials by scanning a cryptographic secret code.</p>
+              <button type="button" class="btn btn-secondary btn-full" onclick="start2faSetup()">
+                <span>Configure Authenticator 2FA</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Inner Setup Panel (displays dynamically during configuration) -->
+      <article id="tfa-setup-panel" class="panel setup-panel hidden">
+        <h4 class="panel-title">Complete 2FA Configuration</h4>
+        <p class="panel-instruction">Scan the generated QR Code using your authenticator app (Google Authenticator, Microsoft Authenticator, Authy, etc.).</p>
+        
+        <div class="setup-grid">
+          <div class="qr-container">
+            <img id="tfa-qr-code" src="" alt="Cryptographic 2FA Setup QR Code">
+          </div>
+          <div class="setup-details">
+            <p><strong>Manual Code entry:</strong></p>
+            <code id="tfa-text-secret" class="cryptic-secret">-</code>
+            
+            <form id="form-verify-2fa" class="verify-form" onsubmit="handleVerify2fa(event)">
+              <div class="input-group">
+                <label for="verify-code">Confirm 6-Digit Authenticator Code</label>
+                <div class="input-action-row">
+                  <input type="text" id="verify-code" maxlength="6" inputmode="numeric" required placeholder="000 000" autocomplete="off">
+                  <button type="submit" class="btn btn-success">Verify & Save</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-text" onclick="cancel2faSetup()">Cancel Setup</button>
+            </form>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- App Script Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
